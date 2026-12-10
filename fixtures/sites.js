@@ -20,9 +20,11 @@ function goodHome(origin) {
   <link rel="apple-touch-icon" href="/apple-icon.png">
   <link rel="stylesheet" href="/style.css">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Bakery","name":"Mkate Bakery"}</script>
+  <script>window.dataLayer = []; function gtag(){ dataLayer.push(arguments); } gtag("js", new Date());</script>
 </head>
 <body>
   <header><a href="/"><img src="/logo.png" alt="Mkate Bakery"></a></header>
+  <h1>Fresh bread in Nairobi, every morning</h1>
   <main>
     <img src="/bread.png" alt="">
     <a href="/about">About</a> <a href="/menu#cakes">Cakes</a> <a href="mailto:hi@mkate.test">Email</a> <a href="#top">Top</a>
@@ -65,6 +67,7 @@ export function startFixture(kind) {
       if (path === "/about" || path === "/menu") return send(200, "<!doctype html><title>About</title>");
       if (["/og.png", "/icon.png", "/apple-icon.png", "/logo.png", "/bread.png"].includes(path)) return send(200, PNG, "image/png");
       if (path === "/style.css") return send(200, "body{margin:0}", "text/css");
+      if (path === "/llms.txt") return send(200, "# Mkate Bakery\n\n> Sourdough, chapati and cakes in Nairobi.\n", "text/plain");
       if (path === "/app.js") return send(200, "console.log(1)", "text/javascript");
       if (path === "/robots.txt") return send(200, `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`, "text/plain");
       if (path === "/sitemap.xml") return send(200, `<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${origin}/</loc></url><url><loc>${origin}/about</loc></url></urlset>`, "application/xml");

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Launch playbook: what to do before and after you launch a website | Site Launch Check</title>
+  <meta name="description" content="Practical tips for launching a website: Google and AI search, copy, design, speed on mobile, analytics and the first 30 days. Tick them off as you go.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f52c4'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="canonical" href="https://site-launch-check.vercel.app/playbook">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Site Launch Check">
+  <meta property="og:title" content="The launch playbook | Site Launch Check">
+  <meta property="og:description" content="Practical tips for launching a website, sorted by when you need them, with a tick box for each.">
+  <meta property="og:url" content="https://site-launch-check.vercel.app/playbook">
+  <meta property="og:image" content="https://site-launch-check.vercel.app/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://site-launch-check.vercel.app/og.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/nav.js"></script>
+  <script type="module" src="/playbook.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar">
+    <div class="wrap bar-in">
+      <a class="logo" href="/" data-home>Site Launch Check</a>
+      <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+      <nav id="nav" class="nav" aria-label="Main">
+        <a href="/">Check a site</a>
+        <a href="/playbook" aria-current="page">Launch playbook</a>
+        <a href="/#cli">Command line</a>
+        <a href="https://github.com/bytemel/site-launch-check">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero pb-hero">
+      <div class="wrap">
+        <h1>The launch playbook</h1>
+        <p class="lead">What a script cannot check: the words, the trust, getting found on Google and by AI, and the first 30 days. Tick each one off. Your ticks stay on this device.</p>
+        <div class="pb-progress" aria-live="polite"><div class="pb-bar"><span id="pb-bar-fill"></span></div><p id="pb-count" class="hint"></p></div>
+      </div>
+    </section>
+
+    <div class="wrap pb-layout">
+      <aside class="pb-filters" aria-label="Filter tips">
+        <label for="pb-q" class="visually-hidden">Search tips</label>
+        <input id="pb-q" type="search" placeholder="Search tips" autocomplete="off">
+        <fieldset class="pb-topics"><legend>Topic</legend><div id="pb-topics"></div></fieldset>
+        <div class="pb-show" role="radiogroup" aria-label="Show">
+          <button type="button" role="radio" aria-checked="true" data-show="all">All</button>
+          <button type="button" role="radio" aria-checked="false" data-show="todo">To do</button>
+          <button type="button" role="radio" aria-checked="false" data-show="done">Done</button>
+        </div>
+        <div class="pb-tools">
+          <button class="btn" type="button" id="pb-export">Copy my checklist</button>
+          <button class="btn btn-link" type="button" id="pb-reset">Clear my ticks</button>
+        </div>
+      </aside>
+
+      <div class="pb-main">
+        <section class="pb-manual card" aria-labelledby="manual-h">
+          <div class="head-row"><h2 id="manual-h">On launch day, by hand</h2><span class="hint" id="manual-count"></span></div>
+          <p class="hint">The checks no script can do. Do them on a real phone, on mobile data.</p>
+          <ul class="pb-manual-list" id="manual"></ul>
+        </section>
+        <div id="pb-phases"></div>
+        <p class="empty" id="pb-empty" hidden><strong>No tips match.</strong>Try another word, or clear the topic filter.</p>
+        <section class="pb-cta card">
+          <h2>Now check the technical side</h2>
+          <p>26 automatic checks for the things that are easy to miss: the preview image, the sitemap, the 404 page, heavy images, AI crawlers.</p>
+          <a class="btn btn-primary" href="/">Check my site</a>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-grid">
+      <div>
+        <p class="foot-name">Site Launch Check</p>
+        <p>Free and open source (MIT). <a href="https://github.com/bytemel/site-launch-check">Source on GitHub</a>.</p>
+        <p>Built by <a href="https://timmwangi.com">Timothy Mwangi</a> in Nairobi.</p>
+      </div>
+      <nav aria-label="More free tools">
+        <p class="foot-h">More free tools</p>
+        <ul class="foot-tools">
+          <li><a href="https://apply-desk-omega.vercel.app/">Apply Desk</a></li>
+          <li><a href="https://ask-the-room.vercel.app/">Ask the Room</a></li>
+          <li><a href="https://mentor-hours.vercel.app/">Mentor Hours</a></li>
+          <li><a href="https://campaign-links-theta.vercel.app/">Campaign Links</a></li>
+          <li><a href="https://event-feedback-ten.vercel.app/">Event Feedback</a></li>
+          <li><a href="https://bytemel.github.io/event-checkin/">Event Check-in</a></li>
+          <li><a href="https://bytemel.github.io/judging-desk/">Judging Desk</a></li>
+          <li><a href="https://bytemel.github.io/cohort-pulse/">Cohort Pulse</a></li>
+          <li><a href="https://mpesa-match.vercel.app/">M-Pesa Match</a></li>
+          <li><a href="https://paystack-mpesa-kit.vercel.app/">Paystack M-Pesa Kit</a></li>
+          <li><a href="https://bytemel.github.io/sms-kit-kenya/">SMS Kit Kenya</a></li>
+          <li><a href="https://docent-drab.vercel.app/">Docent</a></li>
+          <li><a href="https://chromewebstore.google.com/detail/tafsiri-live-meeting-tran/jabmecmcfkdnnkkiehnfokifbbfbbkbd">Tafsiri</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -110,3 +110,53 @@ test("404, links, headers, structured data and weight", () => {
   assert.equal(J.judgePageWeight({ htmlBytes: 1000, resources: [{ url: "/big.js", bytes: 5 * 1024 * 1024 }] }).status, "FAIL");
   assert.equal(J.judgePageWeight({ htmlBytes: 600 * 1024, resources: [] }).status, "WARN");
 });
+
+test("AI crawlers: named blocks warn, blocking all fails, a named allow beats the star group", () => {
+  assert.equal(J.judgeAiCrawlers({ status: 404 }).status, "PASS");
+  assert.equal(J.judgeAiCrawlers({ status: 200, text: "User-agent: *\nAllow: /\n" }).status, "PASS");
+  const named = J.judgeAiCrawlers({ status: 200, text: "User-agent: GPTBot\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: *\nAllow: /\n" });
+  assert.equal(named.status, "WARN");
+  assert.deepEqual(named.items, ["gptbot", "ccbot"]);
+  assert.equal(J.judgeAiCrawlers({ status: 200, text: "User-agent: *\nDisallow: /\n" }).status, "FAIL");
+  assert.equal(J.aiBlocked("User-agent: *\nDisallow: /\n\nUser-agent: ClaudeBot\nAllow: /\n").includes("claudebot"), false);
+});
+
+test("H1, llms.txt, compression, contact and analytics", () => {
+  assert.equal(J.judgeH1(tokenize("<h1>A</h1>")).status, "PASS");
+  assert.equal(J.judgeH1(tokenize("<h1>A</h1><h1>B</h1>")).status, "WARN");
+  assert.equal(J.judgeH1(tokenize("<h2>A</h2>")).status, "WARN");
+  assert.equal(J.judgeLlmsTxt({ status: 200, type: "text/plain", text: "# Mkate\n> bread" }).status, "PASS");
+  assert.equal(J.judgeLlmsTxt({ status: 200, type: "text/html", text: "<!doctype html>" }).status, "WARN");
+  assert.equal(J.judgeLlmsTxt({ status: 404 }).status, "WARN");
+  assert.equal(J.judgeCompression({ encoding: "br", htmlBytes: 90000 }).status, "PASS");
+  assert.equal(J.judgeCompression({ encoding: "", htmlBytes: 90000 }).status, "WARN");
+  assert.match(J.judgeContact(tokenize(`<a href="https://wa.me/254700000000">Chat</a><a href="tel:+254700000000">Call</a>`)).detail, /phone, WhatsApp/);
+  assert.equal(J.judgeContact(tokenize(`<a href="/about">About</a>`)).status, "WARN");
+  assert.match(J.judgeAnalytics(tokenize(`<script defer src="/_vercel/insights/script.js"></script>`)).detail, /Vercel Analytics/);
+  assert.equal(J.judgeAnalytics(tokenize(`<script src="/app.js"></script>`)).status, "WARN");
+});
+
+test("heavy images are weighed at the size a phone downloads, not the biggest srcset candidate", async () => {
+  const { phoneSrc } = await import("../lib/run.js");
+  const tag = tokenize(`<img src="/_next/image?url=a.jpg&w=3840&q=75" srcset="/_next/image?url=a.jpg&w=640&q=75 640w, /_next/image?url=a.jpg&w=1080&q=75 1080w, /_next/image?url=a.jpg&w=3840&q=75 3840w">`)[0];
+  assert.match(phoneSrc(tag), /w=1080/);
+  assert.equal(phoneSrc(tokenize(`<img src="/a.jpg">`)[0]), "/a.jpg");
+  assert.equal(phoneSrc(tokenize(`<img src="/a.jpg" srcset="/a.jpg 1x, /a@2x.jpg 2x">`)[0]), "/a.jpg");
+});
+
+test("free hosting subdomains skip the www check", () => {
+  assert.equal(J.isPlatformHost("mentor-hours.vercel.app"), true);
+  assert.equal(J.isPlatformHost("bytemel.github.io"), true);
+  assert.equal(J.isPlatformHost("mkate.co.ke"), false);
+});
+
+test("the web copy of the check names and groups matches the engine, and every check has a fix guide", async () => {
+  const run = await import("../lib/run.js");
+  const web = await import("../web/groups.js");
+  const { GUIDE } = await import("../web/guide.js");
+  assert.deepEqual(web.CHECK_NAMES, run.CHECKS);
+  assert.deepEqual(web.GROUPS, run.GROUPS);
+  for (let n = 1; n <= run.CHECKS.length; n++) {
+    assert.ok(GUIDE[n]?.why && GUIDE[n].fix.html && GUIDE[n].fix.next && GUIDE[n].fix.wp, `guide for check ${n}`);
+  }
+});

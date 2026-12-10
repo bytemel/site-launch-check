@@ -2,7 +2,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { runChecks, CHECKS } from "../lib/run.js";
+import { runChecks, CHECKS, GROUPS } from "../lib/run.js";
 import { formatText } from "../lib/report.js";
 import { startFixture } from "../fixtures/sites.js";
 
@@ -19,9 +19,10 @@ before(async () => {
 });
 after(async () => { await good.close(); await bad.close(); });
 
-test("there are exactly 20 checks, numbered 1 to 20", () => {
-  assert.equal(CHECKS.length, 20);
-  assert.deepEqual(goodReport.results.map((x) => x.n), Array.from({ length: 20 }, (_, i) => i + 1));
+test("there are exactly 26 checks, numbered 1 to 26, each in one group", () => {
+  assert.equal(CHECKS.length, 26);
+  assert.deepEqual(goodReport.results.map((x) => x.n), Array.from({ length: 26 }, (_, i) => i + 1));
+  assert.deepEqual(GROUPS.flatMap((g) => g.checks).sort((a, b) => a - b), Array.from({ length: 26 }, (_, i) => i + 1));
 });
 
 test("a well built site passes everything a local http server can pass", () => {
@@ -38,12 +39,20 @@ test("the good site's details name what was found", () => {
   assert.match(byN(goodReport, 9).detail, /2 URL\(s\)/);
   assert.match(byN(goodReport, 17).detail, /^3 internal link/); // /, /about and /menu; mailto, #top and the other host skipped
   assert.match(byN(goodReport, 19).detail, /Bakery/);
+  assert.match(byN(goodReport, 25).detail, /email/);
+  assert.match(byN(goodReport, 26).detail, /Google Analytics/);
+  assert.equal(goodReport.meta.title, "Mkate Bakery: fresh bread in Nairobi");
+  assert.match(goodReport.meta.ogImage, /\/og\.png$/);
+});
+
+test("the broken site warns on the softer launch gaps", () => {
+  for (const n of [21, 23, 25, 26]) assert.equal(byN(badReport, n).status, "WARN", `${n} ${byN(badReport, n).detail}`);
 });
 
 test("the broken site fails the checks it should", () => {
   const fails = { 3: /default title/, 4: /no meta description/, 5: /another host/, 6: /does not load/, 7: /icon link returns an error/,
     8: /blocks every crawler/, 9: /not on/, 10: /not to index/, 11: /no <meta name="viewport">/, 12: /no lang/, 13: /soft 404/,
-    15: /over 500 KB/, 16: /no alt attribute/, 17: /broken/, 18: /none of HSTS/, 19: /do not parse/ };
+    15: /over 500 KB/, 16: /no alt attribute/, 17: /broken/, 18: /none of HSTS/, 19: /do not parse/, 22: /every AI search crawler/ };
   for (const [n, re] of Object.entries(fails)) {
     const x = byN(badReport, Number(n));
     assert.equal(x.status, "FAIL", `${n} ${x.check}: ${x.status} ${x.detail}`);
@@ -65,7 +74,7 @@ test("CLI exits 1 when any check fails and prints JSON with --json", async () =>
   const { code, stdout } = await cli([bad.url, "--json"]);
   assert.equal(code, 1);
   const json = JSON.parse(stdout);
-  assert.equal(json.results.length, 20);
+  assert.equal(json.results.length, 26);
   assert.ok(json.counts.FAIL > 10);
 });
 

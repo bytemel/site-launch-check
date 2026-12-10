@@ -3,62 +3,161 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Site Launch Check: 20 checks before you share the link</title>
-  <meta name="description" content="Run 20 pre-launch checks on any website: social images, sitemap, the 404 page, heavy images, broken links and security headers.">
+  <title>Site Launch Check: is your site ready to share?</title>
+  <meta name="description" content="26 free checks on any website: Google, WhatsApp previews, AI search, speed on mobile data and security, with a fix for every problem and a launch playbook.">
   <meta name="color-scheme" content="light dark">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a4fa8'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f52c4'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="canonical" href="https://site-launch-check.vercel.app/">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Site Launch Check: 20 checks before you share the link">
-  <meta property="og:description" content="Run 20 pre-launch checks on any website: social images, sitemap, the 404 page, heavy images, broken links and security headers.">
+  <meta property="og:site_name" content="Site Launch Check">
+  <meta property="og:title" content="Site Launch Check: is your site ready to share?">
+  <meta property="og:description" content="26 free checks on any website, with a fix for every problem and a launch playbook.">
   <meta property="og:url" content="https://site-launch-check.vercel.app/">
   <meta property="og:image" content="https://site-launch-check.vercel.app/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://site-launch-check.vercel.app/og.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Site Launch Check","url":"https://site-launch-check.vercel.app/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Timothy Mwangi","url":"https://timmwangi.com"}}</script>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/nav.js"></script>
   <script type="module" src="/app.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="top">
-    <div class="wrap">
-      <p class="crumb"><a href="/">Site Launch Check</a></p>
-      <h1>20 checks before you share the link</h1>
-      <p class="lead">The things that embarrass a launch: no preview image on WhatsApp, a 404 page that says 200, a sitemap Google cannot read, a 4 MB hero photo. Paste an address and see them all in about 20 seconds.</p>
+  <header class="bar">
+    <div class="wrap bar-in">
+      <a class="logo" href="/" data-home>Site Launch Check</a>
+      <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+      <nav id="nav" class="nav" aria-label="Main">
+        <a href="/" aria-current="page">Check a site</a>
+        <a href="/playbook">Launch playbook</a>
+        <a href="/#cli">Command line</a>
+        <a href="https://github.com/bytemel/site-launch-check">GitHub</a>
+      </nav>
     </div>
   </header>
-  <main id="main" class="wrap">
-    <form id="run" class="card run">
-      <label for="url" class="visually-hidden">Website address</label>
-      <input id="url" name="url" type="text" inputmode="url" autocomplete="url" placeholder="yoursite.co.ke" required maxlength="300">
-      <button class="btn btn-primary" type="submit" id="go">Run 20 checks</button>
-      <p class="hint full">Try <button type="button" class="linkish" data-try="https://timmwangi.com">timmwangi.com</button> or <button type="button" class="linkish" data-try="https://example.com">example.com</button>. Public websites only. Reports are saved for 30 days so you can share them.</p>
-    </form>
-    <p id="status" class="notice" role="status" hidden></p>
 
-    <section id="report" hidden aria-labelledby="report-h">
-      <div class="head-row">
-        <h2 id="report-h"></h2>
-        <div class="actions"><button class="btn" type="button" id="share">Copy share link</button><a class="btn" id="again" href="/">Check another site</a></div>
+  <main id="main">
+    <section class="hero" id="hero">
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <h1>Is your site ready to share?</h1>
+          <p class="lead">See what Google, WhatsApp and AI search see before your client does. 26 checks, a fix for each, about 30 seconds.</p>
+          <form id="run" class="console" novalidate>
+            <label for="url" class="visually-hidden">Website address</label>
+            <span class="console-pre" aria-hidden="true">https://</span>
+            <input id="url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yoursite.co.ke" required maxlength="300">
+            <button class="btn btn-primary" type="submit" id="go">Check my site</button>
+          </form>
+          <p class="try">Try <button type="button" class="chip" data-try="https://timmwangi.com">timmwangi.com</button> <button type="button" class="chip" data-try="https://example.com">example.com</button></p>
+          <p class="hint">Free, no sign-up, public sites only. Reports are saved for 30 days so you can share them with a client or your team.</p>
+        </div>
+        <aside class="groups-card" aria-labelledby="what-h">
+          <h2 id="what-h">What gets checked</h2>
+          <ol class="group-list" id="group-list"></ol>
+        </aside>
       </div>
-      <p class="hint" id="report-sub"></p>
-      <div class="tally" id="tally"></div>
-      <ol class="checks" id="checks"></ol>
     </section>
 
-    <section class="card">
-      <h2>Run it in your terminal</h2>
-      <p>The same 20 checks, zero dependencies, also against <code>localhost</code>:</p>
-      <pre><code>npx github:bytemel/site-launch-check https://yoursite.co.ke</code></pre>
-      <p class="hint">Add <code>--json</code> for CI. It exits 1 when any check fails, so a pipeline can stop a bad launch.</p>
-    </section>
+    <div class="wrap">
+      <p id="status" class="notice" role="status" hidden></p>
+
+      <section id="progress" class="progress card" hidden aria-live="polite">
+        <div class="progress-head"><span class="spinner" aria-hidden="true"></span><p><strong id="progress-host"></strong><br><span class="hint" id="progress-step">Loading the home page</span></p></div>
+        <ol class="progress-steps" id="progress-steps"></ol>
+        <div class="loading" aria-hidden="true"><span class="skeleton skeleton-block"></span><span class="skeleton skeleton-block"></span></div>
+      </section>
+
+      <section id="report" class="report" hidden aria-labelledby="report-h">
+        <div class="summary-card card">
+          <div class="score" id="score" role="img" aria-label=""><span class="score-num" id="score-num">0</span><span class="score-of">/100</span></div>
+          <div class="summary-main">
+            <h2 id="report-h"></h2>
+            <p class="hint" id="report-sub"></p>
+            <div class="tally" id="tally"></div>
+            <p class="diff" id="diff" hidden></p>
+          </div>
+          <div class="summary-actions">
+            <button class="btn btn-primary" type="button" id="rerun">Run again</button>
+            <button class="btn" type="button" id="share">Copy share link</button>
+            <button class="btn" type="button" id="client">Copy for a client</button>
+            <button class="btn" type="button" id="print">Print or save PDF</button>
+          </div>
+        </div>
+
+        <div class="report-grid">
+          <div class="report-main" id="groups"></div>
+          <aside class="report-side">
+            <section class="card next" id="next" aria-labelledby="next-h">
+              <h2 id="next-h">Fix these first</h2>
+              <ol id="next-list"></ol>
+            </section>
+            <section class="card previews" aria-labelledby="prev-h">
+              <h2 id="prev-h">How your link looks</h2>
+              <p class="hint">Built from your page's tags, the way each app reads them.</p>
+              <div class="pv-tabs" role="tablist" aria-label="Preview">
+                <button type="button" role="tab" aria-selected="true" aria-controls="pv-wa" id="pv-wa-tab">WhatsApp</button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="pv-g" id="pv-g-tab" tabindex="-1">Google</button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="pv-li" id="pv-li-tab" tabindex="-1">LinkedIn</button>
+              </div>
+              <div id="pv-wa" role="tabpanel" aria-labelledby="pv-wa-tab" class="pv"></div>
+              <div id="pv-g" role="tabpanel" aria-labelledby="pv-g-tab" class="pv" hidden></div>
+              <div id="pv-li" role="tabpanel" aria-labelledby="pv-li-tab" class="pv" hidden></div>
+            </section>
+            <a class="card playbook-cta" href="/playbook">
+              <strong>Passed everything?</strong>
+              <span>The launch playbook covers what a script cannot: copy, trust, Search Console, getting cited by AI, and the first 30 days.</span>
+            </a>
+          </aside>
+        </div>
+      </section>
+
+      <section class="split" id="home-more">
+        <div>
+          <h2>Then work through the playbook</h2>
+          <p>Automatic checks catch the technical slips. The playbook covers the rest: practical tips sorted by when you need them, with a tick box for each so it doubles as your launch checklist.</p>
+          <p><a class="btn" href="/playbook">Open the launch playbook</a></p>
+        </div>
+        <div id="cli">
+          <h2>Run it in your terminal</h2>
+          <p>The same 26 checks with zero dependencies, also against <code>localhost</code> before you deploy:</p>
+          <pre><code>npx github:bytemel/site-launch-check https://yoursite.co.ke</code></pre>
+          <p class="hint">Add <code>--json</code> for CI. It exits 1 when any check fails, so a pipeline can stop a bad launch.</p>
+        </div>
+      </section>
+    </div>
   </main>
-  <footer class="wrap foot">
-    <p>Open source: <a href="https://github.com/bytemel/site-launch-check">github.com/bytemel/site-launch-check</a>. Built by <a href="https://timmwangi.com">Timothy Mwangi</a>.</p>
+
+  <footer class="foot">
+    <div class="wrap foot-grid">
+      <div>
+        <p class="foot-name">Site Launch Check</p>
+        <p>Free and open source (MIT). <a href="https://github.com/bytemel/site-launch-check">Source on GitHub</a>.</p>
+        <p>Built by <a href="https://timmwangi.com">Timothy Mwangi</a> in Nairobi.</p>
+      </div>
+      <nav aria-label="More free tools">
+        <p class="foot-h">More free tools</p>
+        <ul class="foot-tools">
+          <li><a href="https://apply-desk-omega.vercel.app/">Apply Desk</a></li>
+          <li><a href="https://ask-the-room.vercel.app/">Ask the Room</a></li>
+          <li><a href="https://mentor-hours.vercel.app/">Mentor Hours</a></li>
+          <li><a href="https://campaign-links-theta.vercel.app/">Campaign Links</a></li>
+          <li><a href="https://event-feedback-ten.vercel.app/">Event Feedback</a></li>
+          <li><a href="https://bytemel.github.io/event-checkin/">Event Check-in</a></li>
+          <li><a href="https://bytemel.github.io/judging-desk/">Judging Desk</a></li>
+          <li><a href="https://bytemel.github.io/cohort-pulse/">Cohort Pulse</a></li>
+          <li><a href="https://mpesa-match.vercel.app/">M-Pesa Match</a></li>
+          <li><a href="https://paystack-mpesa-kit.vercel.app/">Paystack M-Pesa Kit</a></li>
+          <li><a href="https://bytemel.github.io/sms-kit-kenya/">SMS Kit Kenya</a></li>
+          <li><a href="https://docent-drab.vercel.app/">Docent</a></li>
+          <li><a href="https://chromewebstore.google.com/detail/tafsiri-live-meeting-tran/jabmecmcfkdnnkkiehnfokifbbfbbkbd">Tafsiri</a></li>
+        </ul>
+      </nav>
+    </div>
   </footer>
 </body>
 </html>
