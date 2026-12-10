@@ -26,3 +26,6 @@ document.querySelector("[data-home]").addEventListener("click", (e) => {
     document.dispatchEvent(new CustomEvent("home"));
   }
 });
+
+// Footer year, computed so it never goes stale.
+for (const el of document.querySelectorAll("[data-year]")) el.textContent = new Date().getFullYear();
