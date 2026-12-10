@@ -160,3 +160,17 @@ test("the web copy of the check names and groups matches the engine, and every c
     assert.ok(GUIDE[n]?.why && GUIDE[n].fix.html && GUIDE[n].fix.next && GUIDE[n].fix.wp, `guide for check ${n}`);
   }
 });
+
+test("inline data: icons count as working without a request", async () => {
+  const { runChecks } = await import("../lib/run.js");
+  const html = `<!doctype html><html lang="en"><head><title>Data icon test page</title><link rel="icon" href="data:image/svg+xml,%3Csvg%3E%3C/svg%3E"><link rel="apple-touch-icon" href="/a.png"></head><body></body></html>`;
+  const fetch = async (url) => {
+    if (/^data:/i.test(url)) throw new Error("refused: data: scheme");
+    const u = new URL(url);
+    if (u.pathname === "/") return new Response(html, { status: 200, headers: { "content-type": "text/html" } });
+    if (u.pathname === "/a.png") return new Response("x", { status: 200, headers: { "content-type": "image/png", "content-length": "1" } });
+    return new Response("nope", { status: 404 });
+  };
+  const report = await runChecks("http://localhost/", { fetch });
+  assert.equal(report.results.find((x) => x.n === 7).status, "PASS");
+});
