@@ -6,7 +6,7 @@ import { TIPS } from "./tips.js";
 const $ = (id) => document.getElementById(id);
 const parts = location.pathname.split("/").filter(Boolean);
 const reportId = parts[0] === "r" ? parts[1] : "";
-const LABEL = { PASS: "Pass", WARN: "Warn", FAIL: "Fail", SKIP: "Skip" };
+const LABEL = { PASS: "Pass", WARN: "Warn", FAIL: "Fail", SKIP: "Skipped" };
 const ORDER = { FAIL: 0, WARN: 1, PASS: 2, SKIP: 3 };
 const PLATFORM_KEY = "slc-platform";
 let current = null;
@@ -35,22 +35,21 @@ $("group-list").replaceChildren(...GROUPS.map((g) => el("li", {},
   el("span", { class: "gl-name", text: g.name }),
   el("span", { class: "gl-checks", text: g.checks.map((n) => CHECK_NAMES[n - 1]).join(", ") }))));
 
-// Progress while a check runs (10 to 40 seconds): honest stages, timed to roughly match the real order.
-const STEPS = ["Loading the home page and following redirects", "Checking http, www and HTTPS", "Reading the title, description and social tags", "Testing icons and the preview image", "Reading robots.txt, the sitemap and llms.txt", "Asking for a page that does not exist", "Weighing images, scripts and styles", "Following up to 30 internal links", "Reading security headers", "Scoring and writing the report"];
+// While a check runs: what it does and the real time spent. The server answers once, at the end,
+// so there is no step by step progress to show, and the page does not pretend there is.
+const STEPS = ["Load the home page and follow redirects", "Check http, www and the certificate", "Read the title, description and social tags", "Fetch robots.txt, the sitemap and llms.txt", "Ask for a page that does not exist", "Weigh images, scripts and styles", "Follow up to 30 internal links", "Score and save the report"];
 let stepTimer = null;
 function showProgress(url) {
   $("progress").hidden = false;
   $("progress-host").textContent = `Checking ${url.replace(/^https?:\/\//, "")}`;
-  const lis = STEPS.map((s) => el("li", { text: s }));
-  $("progress-steps").replaceChildren(...lis);
-  let i = 0;
-  const tick = () => {
-    lis.forEach((li, k) => { li.className = k < i ? "done" : k === i ? "now" : ""; });
-    $("progress-step").textContent = STEPS[i];
-    if (i < STEPS.length - 1) i++;
-  };
+  $("progress-step").textContent = "Most sites take 5 to 30 seconds.";
+  $("progress-what").hidden = false;
+  $("progress-steps").replaceChildren(...STEPS.map((s) => el("li", { text: s })));
+  const start = Date.now();
+  const tick = () => { $("elapsed").textContent = `${Math.round((Date.now() - start) / 1000)} s`; };
   tick();
-  stepTimer = setInterval(tick, 2600);
+  clearInterval(stepTimer);
+  stepTimer = setInterval(tick, 1000);
 }
 function hideProgress() { clearInterval(stepTimer); $("progress").hidden = true; }
 
@@ -65,7 +64,7 @@ function fixBlock(n) {
   const copy = el("button", { type: "button", class: "btn btn-link copy", text: "Copy" });
   const tabs = el("div", { class: "fix-tabs", role: "tablist", "aria-label": "Your platform" });
   const render = (key) => {
-    code.firstChild.textContent = g.fix[key];
+    code.firstChild.textContent = g.fix[key] ?? g.fix.html;
     for (const b of tabs.children) { const on = b.dataset.p === key; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }
   };
   for (const [key, name] of PLATFORMS) {
@@ -98,8 +97,9 @@ function checkRow(x) {
 }
 
 function tallyPills(c) {
-  return ["FAIL", "WARN", "PASS"].map((s) => el("span", { class: `pill pill-${s}` }, dot(s), el("b", { text: String(c[s] || 0) })));
+  return ["FAIL", "WARN", "PASS", "SKIP"].filter((s) => s !== "SKIP" || c.SKIP).map((s) => el("span", { class: `pill pill-${s}` }, dot(s), el("b", { text: String(c[s] || 0) })));
 }
+const BAND = { ready: "good", almost: "ok", not: "low" };
 
 function show(data) {
   current = data;
@@ -115,9 +115,11 @@ function show(data) {
   // Summary
   const score = data.score ?? 0;
   $("score-num").textContent = String(score);
-  $("score").dataset.band = score >= 90 ? "good" : score >= 70 ? "ok" : "low";
+  $("score").dataset.band = BAND[data.verdict?.band] || (score >= 90 ? "good" : score >= 70 ? "ok" : "low");
+  $("verdict").textContent = data.verdict?.text || "";
+  $("verdict").dataset.band = data.verdict?.band || "";
   $("score").style.setProperty("--p", String(score));
-  $("score").setAttribute("aria-label", `Score ${score} out of 100`);
+  $("score").setAttribute("aria-label", `Score ${score} out of 100${data.verdict ? `. ${data.verdict.text}` : ""}`);
   $("report-h").textContent = host;
   const when = data.checkedAt ? new Date(data.checkedAt).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" }) : "just now";
   $("report-sub").textContent = `${r.finalUrl}${r.finalUrl.replace(/\/$/, "") !== r.url.replace(/\/$/, "") ? ` (from ${r.url})` : ""} · checked ${when} · ${r.results.length} checks`;
@@ -126,8 +128,10 @@ function show(data) {
   // Since the last check of this address
   const p = data.previous;
   if (p) {
-    const fixed = r.results.filter((x) => p.statuses[x.n] && ORDER[p.statuses[x.n]] < ORDER[x.status] && x.status !== "SKIP").length;
-    const worse = r.results.filter((x) => p.statuses[x.n] && ORDER[p.statuses[x.n]] > ORDER[x.status]).length;
+    // A check skipped on either run has nothing to compare.
+    const both = r.results.filter((x) => p.statuses[x.n] && p.statuses[x.n] !== "SKIP" && x.status !== "SKIP");
+    const fixed = both.filter((x) => ORDER[p.statuses[x.n]] < ORDER[x.status]).length;
+    const worse = both.filter((x) => ORDER[p.statuses[x.n]] > ORDER[x.status]).length;
     const delta = score - p.score;
     const date = new Date(p.checkedAt).toLocaleDateString("en-KE", { dateStyle: "medium" });
     $("diff").hidden = false;
@@ -140,15 +144,16 @@ function show(data) {
     const rows = g.checks.map((n) => byN[n]).filter(Boolean).sort((a, b) => ORDER[a.status] - ORDER[b.status] || a.n - b.n);
     if (!rows.length) return null;
     const c = rows.reduce((a, x) => ((a[x.status] = (a[x.status] || 0) + 1), a), {});
-    const verdict = c.FAIL ? `${c.FAIL} to fix` : c.WARN ? `${c.WARN} to improve` : "All good";
+    const allSkipped = c.SKIP === rows.length;
+    const verdict = c.FAIL ? `${c.FAIL} to fix` : c.WARN ? `${c.WARN} to improve` : allSkipped ? "Not checked" : "All good";
     return el("section", { class: "group", "aria-labelledby": `g-${g.id}` },
-      el("div", { class: "group-head" }, el("h3", { id: `g-${g.id}`, text: g.name }), el("span", { class: `group-verdict ${c.FAIL ? "v-fail" : c.WARN ? "v-warn" : "v-pass"}`, text: verdict })),
+      el("div", { class: "group-head" }, el("h3", { id: `g-${g.id}`, text: g.name }), el("span", { class: `group-verdict ${c.FAIL ? "v-fail" : c.WARN ? "v-warn" : allSkipped ? "v-skip" : "v-pass"}`, text: verdict })),
       el("div", { class: "checks" }, rows.map(checkRow)));
   }).filter(Boolean));
   if (r.results.length < 26) $("groups").prepend(el("p", { class: "notice", text: "This report was made before the six newer checks (H1, AI search, llms.txt, compression, contact and analytics). Run it again to see all 26." }));
 
   // Fix these first
-  const todo = r.results.filter((x) => x.status === "FAIL").concat(r.results.filter((x) => x.status === "WARN")).slice(0, 5);
+  const todo = r.results.filter((x) => x.status === "FAIL").sort((a, b) => !!b.blocker - !!a.blocker).concat(r.results.filter((x) => x.status === "WARN")).slice(0, 5);
   $("next").hidden = !todo.length;
   $("next-list").replaceChildren(...todo.map((x) => el("li", {}, el("a", { href: `#c${x.n}`, text: x.check, onclick: () => { $(`c${x.n}`).open = true; } }), el("span", { class: "hint", text: ` ${x.detail}` }))));
 
@@ -179,7 +184,8 @@ function previews(r) {
     el("p", { class: "serp-title", text: (m.title || title).slice(0, 62) + ((m.title || title).length > 62 ? "…" : "") }),
     el("p", { class: "serp-desc", text: m.description ? m.description.slice(0, 158) + (m.description.length > 158 ? "…" : "") : "No meta description, so Google picks text from the page." })));
   $("pv-li").replaceChildren(el("div", { class: "li" }, imgOrBlank(m.ogImage, "li-img"), el("div", { class: "li-text" }, el("b", { text: title }), el("small", { text: host }))));
-  if (!r.meta) $("pv-wa").prepend(el("p", { class: "hint", text: "Run the check again to see real previews for this report." }));
+  const homeFailed = r.results.find((x) => x.n === 2)?.status === "FAIL";
+  if (!r.meta) $("pv-wa").prepend(el("p", { class: "hint", text: homeFailed ? "The home page did not load, so there is no real preview to show." : "Run the check again to see real previews for this report." }));
 }
 document.querySelector(".pv-tabs").addEventListener("click", (e) => {
   const tab = e.target.closest("[role=tab]");
@@ -246,12 +252,16 @@ $("client").addEventListener("click", async (e) => {
   const b = e.currentTarget;
   if (!current) return;
   const r = current.report;
-  const lines = [`Launch check for ${new URL(r.finalUrl).host}: ${current.score}/100`, `${current.counts.FAIL || 0} to fix, ${current.counts.WARN || 0} to improve, ${current.counts.PASS || 0} passing.`, ""];
+  const c = current.counts;
+  const lines = [`Launch check for ${new URL(r.finalUrl).host}: ${current.score}/100`];
+  if (current.verdict) lines.push(current.verdict.text);
+  lines.push(`${c.FAIL || 0} to fix, ${c.WARN || 0} to improve, ${c.PASS || 0} passing${c.SKIP ? `, ${c.SKIP} could not be checked` : ""}.`, "");
+  // Plain reasons for a client, not the technical detail (that is in the full report).
   for (const s of ["FAIL", "WARN"]) {
     const rows = r.results.filter((x) => x.status === s);
     if (!rows.length) continue;
     lines.push(s === "FAIL" ? "To fix:" : "To improve:");
-    for (const x of rows) lines.push(`- ${x.check}: ${x.detail}`);
+    for (const x of rows) lines.push(`- ${x.check}: ${GUIDE[x.n]?.why || x.detail}`);
     lines.push("");
   }
   lines.push(`Full report with fixes: ${location.origin}/r/${current.id}`);
@@ -265,6 +275,7 @@ if (reportId) {
   $("progress").hidden = false;
   $("progress-host").textContent = "Loading the saved report";
   $("progress-step").textContent = "";
+  $("progress-what").hidden = true;
   call(`/api/report?id=${encodeURIComponent(reportId)}`).then(show).catch((e) => { hideProgress(); status(e.message, "notice-alert"); });
 } else {
   const q = new URLSearchParams(location.search).get("url");

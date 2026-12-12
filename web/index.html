@@ -67,8 +67,9 @@
       <p id="status" class="notice" role="status" hidden></p>
 
       <section id="progress" class="progress card" hidden aria-live="polite">
-        <div class="progress-head"><span class="spinner" aria-hidden="true"></span><p><strong id="progress-host"></strong><br><span class="hint" id="progress-step">Loading the home page</span></p></div>
-        <ol class="progress-steps" id="progress-steps"></ol>
+        <div class="progress-head"><span class="spinner" aria-hidden="true"></span><p><strong id="progress-host"></strong><br><span class="hint" id="progress-step">Most sites take 5 to 30 seconds.</span></p><span class="elapsed" id="elapsed" aria-hidden="true"></span></div>
+        <p class="hint progress-what" id="progress-what">What runs, in about this order:</p>
+        <ul class="progress-steps" id="progress-steps"></ul>
         <div class="loading" aria-hidden="true"><span class="skeleton skeleton-block"></span><span class="skeleton skeleton-block"></span></div>
       </section>
 
@@ -77,6 +78,7 @@
           <div class="score" id="score" role="img" aria-label=""><span class="score-num" id="score-num">0</span><span class="score-of">/100</span></div>
           <div class="summary-main">
             <h2 id="report-h"></h2>
+            <p class="verdict" id="verdict"></p>
             <p class="hint" id="report-sub"></p>
             <div class="tally" id="tally"></div>
             <p class="diff" id="diff" hidden></p>
@@ -90,7 +92,6 @@
         </div>
 
         <div class="report-grid">
-          <div class="report-main" id="groups"></div>
           <aside class="report-side">
             <section class="card next" id="next" aria-labelledby="next-h">
               <h2 id="next-h">Fix these first</h2>
@@ -108,11 +109,14 @@
               <div id="pv-g" role="tabpanel" aria-labelledby="pv-g-tab" class="pv" hidden></div>
               <div id="pv-li" role="tabpanel" aria-labelledby="pv-li-tab" class="pv" hidden></div>
             </section>
+          </aside>
+          <div class="report-main">
+            <div id="groups"></div>
             <a class="card playbook-cta" href="/playbook">
               <strong>Passed everything?</strong>
               <span>The launch playbook covers what a script cannot: copy, trust, Search Console, getting cited by AI, and the first 30 days.</span>
             </a>
-          </aside>
+          </div>
         </div>
       </section>
 
@@ -126,7 +130,7 @@
           <h2>Run it in your terminal</h2>
           <p>The same 26 checks with zero dependencies, also against <code>localhost</code> before you deploy:</p>
           <pre><code>npx github:bytemel/site-launch-check https://yoursite.co.ke</code></pre>
-          <p class="hint">Add <code>--json</code> for CI. It exits 1 when any check fails, so a pipeline can stop a bad launch.</p>
+          <p class="hint">Add <code>--json</code> for CI. It exits 1 when any check fails, so a pipeline can stop a bad launch, and 2 when the site cannot be checked. From your own computer it often works on sites whose firewall blocks this page.</p>
         </div>
       </section>
     </div>

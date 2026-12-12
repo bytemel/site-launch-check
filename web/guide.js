@@ -1,5 +1,5 @@
 // Why each check matters and how to fix it, by platform. Shown under a check in the web report.
-// "html" is plain HTML or any static host, "next" is Next.js (App Router), "wp" is WordPress.
+// "html" is plain HTML or any static host, "next" is Next.js (App Router), "wp" is WordPress, "wix" and "sq" below.
 export const GUIDE = {
   1: {
     why: "Two copies of a site (http and https, or www and no www) split your Google ranking and can show a 'Not secure' warning.",
@@ -10,7 +10,7 @@ export const GUIDE = {
     },
   },
   2: {
-    why: "If the home page does not answer 200, Google drops it and every shared link looks broken.",
+    why: "If the home page does not load properly, Google drops it and every shared link looks broken.",
     fix: {
       html: "Open the address in a private window. If you see an error, check the deploy log on your host and that index.html sits at the root.",
       next: "Run `next build` locally to see the error, or open the failed deployment in Vercel and read the build and function logs.",
@@ -28,13 +28,13 @@ export const GUIDE = {
   4: {
     why: "The description is the grey text under your link in Google and in many link previews. Without one, Google picks random text.",
     fix: {
-      html: "<meta name=\"description\" content=\"Sourdough, chapati and birthday cakes baked every morning in Nairobi. Order by 10am for same day delivery in Westlands and Kilimani.\">\n\n110 to 160 characters: what you offer, for whom, and the next step.",
+      html: "<meta name=\"description\" content=\"Sourdough, chapati and birthday cakes baked every morning in Nairobi. Order by 10am for same day delivery in Westlands and Kilimani.\">\n\n70 to 160 characters: what you offer, for whom, and the next step.",
       next: "// app/layout.tsx (or any page)\nexport const metadata = {\n  description: \"Sourdough, chapati and birthday cakes baked every morning in Nairobi...\",\n};",
       wp: "Yoast or Rank Math: edit the home page, open the SEO box and fill in the meta description.",
     },
   },
   5: {
-    why: "The canonical tag tells Google which address is the real one, so copies with tracking links do not compete with it.",
+    why: "This tag tells Google which address is the real one, so copies of the link (with tracking added) do not compete with it.",
     fix: {
       html: "<link rel=\"canonical\" href=\"https://yoursite.co.ke/\">\n\nUse the full address, on the same host as the site.",
       next: "// app/layout.tsx\nexport const metadata = {\n  metadataBase: new URL(\"https://yoursite.co.ke\"),\n  alternates: { canonical: \"/\" },\n};",
@@ -58,7 +58,7 @@ export const GUIDE = {
     },
   },
   8: {
-    why: "robots.txt tells search engines what they may read and where your sitemap is. A staging rule left in can hide the whole site.",
+    why: "This small file tells search engines what they may read and where your page list is. A test setting left on can hide the whole site.",
     fix: {
       html: "User-agent: *\nAllow: /\n\nSitemap: https://yoursite.co.ke/sitemap.xml\n\nSave it as /robots.txt at the root of the site.",
       next: "// app/robots.ts\nexport default function robots() {\n  return { rules: { userAgent: \"*\", allow: \"/\" }, sitemap: \"https://yoursite.co.ke/sitemap.xml\" };\n}",
@@ -74,7 +74,7 @@ export const GUIDE = {
     },
   },
   10: {
-    why: "noindex tells Google to leave the page out of results. Left on from staging, it makes a finished site invisible.",
+    why: "A 'noindex' setting tells Google to leave the page out of results. Left on from testing, it makes a finished site invisible.",
     fix: {
       html: "Remove <meta name=\"robots\" content=\"noindex\"> from the page, and any X-Robots-Tag: noindex header in your host config.",
       next: "Look for `robots: { index: false }` in metadata and for X-Robots-Tag in next.config or vercel.json. Preview deployments add noindex on purpose: check the production address.",
@@ -98,7 +98,7 @@ export const GUIDE = {
     },
   },
   13: {
-    why: "A missing page that answers 200 (a 'soft 404') wastes Google's time on junk pages and confuses visitors.",
+    why: "When a page that does not exist looks like a normal page, Google wastes time on junk pages and visitors get confused.",
     fix: {
       html: "Add a 404.html with a short message and a link home. Make sure the host serves it with status 404, not a redirect to the home page.",
       next: "Add app/not-found.tsx with a link to /. Call notFound() for unknown slugs instead of rendering an empty page.",
@@ -106,7 +106,7 @@ export const GUIDE = {
     },
   },
   14: {
-    why: "An https page that loads http:// scripts or styles gets them blocked by the browser, and the padlock disappears.",
+    why: "A secure page that loads parts over an insecure link gets those parts blocked by the browser, and the padlock disappears.",
     fix: {
       html: "Change every http:// link to https:// (or to a path starting with /). Search your files for \"http://\".",
       next: "Search the codebase and your CMS content for http:// URLs. Images from a CMS are the usual cause.",
@@ -138,7 +138,7 @@ export const GUIDE = {
     },
   },
   18: {
-    why: "These headers stop other sites from framing yours, stop browsers guessing file types and keep visitors on https.",
+    why: "These server settings stop other sites from showing yours inside theirs, and keep visitors on the secure address.",
     fix: {
       html: "Strict-Transport-Security: max-age=63072000; includeSubDomains\nX-Content-Type-Options: nosniff\nX-Frame-Options: DENY\n\nSet them in your host's headers file (Netlify _headers, Vercel vercel.json, Cloudflare Rules).",
       next: "// next.config.js\nasync headers() {\n  return [{ source: \"/(.*)\", headers: [\n    { key: \"X-Content-Type-Options\", value: \"nosniff\" },\n    { key: \"X-Frame-Options\", value: \"DENY\" },\n    { key: \"Strict-Transport-Security\", value: \"max-age=63072000; includeSubDomains\" },\n  ] }];\n}",
@@ -178,7 +178,7 @@ export const GUIDE = {
     },
   },
   23: {
-    why: "llms.txt is a short Markdown summary of your site for AI assistants. It is new and optional, and cheap to add.",
+    why: "llms.txt is a short plain text summary of your site for AI assistants. It is new and optional, and cheap to add.",
     fix: {
       html: "# Mkate Bakery\n\n> Sourdough, chapati and cakes baked every morning in Nairobi. Same day delivery in Westlands and Kilimani.\n\n## Pages\n- [Menu](https://yoursite.co.ke/menu): prices and cakes\n- [Order](https://yoursite.co.ke/order): how to order\n\nSave as /llms.txt at the root.",
       next: "Put llms.txt in public/. Keep it to who you are, what you offer and links to the key pages.",
@@ -211,4 +211,65 @@ export const GUIDE = {
   },
 };
 
-export const PLATFORMS = [["html", "Any site"], ["next", "Next.js"], ["wp", "WordPress"]];
+// Wix and Squarespace: menus move often, so these name the setting rather than every click.
+const HOSTED = {
+  wix: {
+    1: "Wix adds HTTPS for you. In Settings > Domains, check your own domain is connected and set as the primary one, so www and the plain domain lead to one address.",
+    2: "Check the site is published (Publish in the editor) and the home page is not hidden or behind a password.",
+    3: "In the editor, open the home page's settings, then SEO basics, and write the title tag: brand name plus what you do and where.",
+    4: "In the editor, open the home page's settings, then SEO basics, and write the meta description: 70 to 160 characters.",
+    5: "Wix adds the canonical tag for you. If it points to the wrong address, set your own domain as primary in Settings > Domains.",
+    6: "In the page's settings, open Social share and upload a 1200 x 630 image under 300 KB.",
+    7: "Settings > Favicon: upload a square PNG. It needs a paid plan with your own domain.",
+    8: "Wix writes robots.txt for you. To change it, use the Robots.txt editor in the SEO settings in your dashboard.",
+    9: "Wix makes /sitemap.xml for you once the site is published. Submit it in Google Search Console.",
+    10: "In the page's settings, under SEO basics, turn on 'Let search engines index this page'. Also check the site wide setting in the SEO settings.",
+    11: "Wix sets this for you. If it fails, contact Wix support.",
+    12: "Settings > Language and region: set the site language.",
+    13: "Wix answers 404 for missing pages. Edit the 404 error page in the editor and add a button back to the home page.",
+    14: "Replace http:// with https:// in any HTML embed or custom code you added.",
+    15: "Wix compresses images it hosts. Heavy files usually come from embeds or background videos. Upload photos under 2,500 px wide.",
+    16: "Click the image, open its settings and fill in 'What's in the image?' with a short description.",
+    17: "Click each button or text link and pick the page again from the link panel. Delete links to pages you removed.",
+    18: "Wix sets the security headers and you cannot change them. A warning here is not yours to fix.",
+    19: "In the page's settings, open Advanced SEO and add structured data markup (JSON-LD), for example LocalBusiness.",
+    20: "Remove apps and embeds you do not use: each one adds scripts to every page.",
+    21: "Select the main heading text and set it to Heading 1. Set the other section headings to Heading 2.",
+    22: "Open the Robots.txt editor in the SEO settings and remove lines that block GPTBot, ClaudeBot or PerplexityBot.",
+    23: "Wix does not let you upload files to the site root, so you cannot add llms.txt yourself. This one is safe to leave.",
+    24: "Wix compresses pages for you. Nothing to change.",
+    25: "Add a button linked to https://wa.me/2547XXXXXXXX (your number with 254, no leading zero) and one linked to tel:+2547XXXXXXXX.",
+    26: "Connect Google Analytics under Marketing Integrations in your dashboard, and link Google Search Console in the SEO settings.",
+  },
+  sq: {
+    1: "Squarespace adds HTTPS for you. In Settings > Domains, set your own domain as primary, and in the SSL setting choose the secure option.",
+    2: "Check the site is not set to private or behind a password (Site availability in Settings), and that your plan is active.",
+    3: "In the Pages panel, open the home page's settings (gear icon), then SEO, and fill in the SEO title.",
+    4: "In the Pages panel, open the home page's settings (gear icon), then SEO, and fill in the SEO description: 70 to 160 characters.",
+    5: "Squarespace adds the canonical tag for you, pointing at your primary domain. Set the primary domain in Settings > Domains.",
+    6: "In the page's settings, open Social Image and upload a 1200 x 630 image under 300 KB.",
+    7: "Search the settings for 'favicon' (Squarespace calls it the browser icon) and upload a square PNG of at least 300 x 300 px.",
+    8: "Squarespace writes robots.txt for you and you cannot edit it. If it blocks everything, check the site is not hidden from search engines in the SEO settings.",
+    9: "Squarespace makes /sitemap.xml for you. Submit it in Google Search Console.",
+    10: "In the page's settings, under SEO, untick 'Hide page from search results'. Also check the site is not hidden in the SEO settings.",
+    11: "Squarespace sets this for you. Remove any viewport tag you added in Code Injection.",
+    12: "Settings > Language and region: set the site language.",
+    13: "Squarespace answers 404 for missing pages. Pick a custom 404 page in Settings and add a link back home.",
+    14: "Replace http:// with https:// in Code Injection and in any code blocks.",
+    15: "Squarespace resizes images for you. Upload JPGs under 500 KB and 2,500 px wide, not large PNG photos.",
+    16: "Edit the image block and fill in the image alt text (some blocks use the image description).",
+    17: "Click each link and pick the page again. For pages you moved, add a 301 redirect in URL mappings.",
+    18: "Squarespace sets the security headers and you cannot change them. A warning here is not yours to fix.",
+    19: "Paste a JSON-LD script into the header Code Injection (paid plans). Use the 'Any site' example and change the details.",
+    20: "Remove code blocks and third party embeds you do not use, and keep home page galleries short.",
+    21: "In the text editor, make the main heading Heading 1 and the rest Heading 2 or 3.",
+    22: "Squarespace has a setting to block AI crawlers (under Crawlers in Settings). Turn it off if you want to be named in AI answers.",
+    23: "Squarespace does not let you upload files to the site root, so you cannot add llms.txt yourself. This one is safe to leave.",
+    24: "Squarespace compresses pages for you. Nothing to change.",
+    25: "Add a button block linked to https://wa.me/2547XXXXXXXX (your number with 254, no leading zero) and a tel:+2547XXXXXXXX link.",
+    26: "Squarespace Analytics is built in. For Google Analytics, use the Google Analytics option under External API keys or Integrations.",
+  },
+};
+for (const [platform, steps] of Object.entries(HOSTED)) for (const [n, text] of Object.entries(steps)) if (GUIDE[n]) GUIDE[n].fix[platform] = text;
+
+export const PLATFORMS = [["html", "Any site"], ["next", "Next.js"], ["wp", "WordPress"], ["wix", "Wix"], ["sq", "Squarespace"]];

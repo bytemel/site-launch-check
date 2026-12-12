@@ -49,6 +49,12 @@ function matches(t) {
   return true;
 }
 
+// Each phase is a disclosure: closed on phones so the page is not metres long, open on wide screens,
+// and always open while a search or filter is on. The visitor's own open and close is remembered.
+const wide = matchMedia("(min-width: 760px)");
+const opened = new Map();
+const filtering = () => !!(state.q || state.topic || state.show !== "all");
+
 function render() {
   let shown = 0;
   $("pb-phases").replaceChildren(...PHASES.map((p) => {
@@ -56,9 +62,11 @@ function render() {
     shown += tips.length;
     if (!tips.length) return null;
     const all = TIPS.filter((t) => t.phase === p.id);
-    return el("section", { class: "phase", "aria-labelledby": `ph-${p.id}` },
-      el("div", { class: "phase-head" }, el("h2", { id: `ph-${p.id}`, text: p.name }), el("span", { class: "hint", text: `${all.filter((t) => done.has(t.id)).length} of ${all.length} done` })),
+    const box = el("details", { class: "phase-box", open: filtering() || (opened.get(p.id) ?? wide.matches) },
+      el("summary", { class: "phase-head" }, el("h2", { id: `ph-${p.id}`, text: p.name }), el("span", { class: "hint", text: `${all.filter((t) => done.has(t.id)).length} of ${all.length} done` })),
       el("div", { class: "tips" }, tips.map(tipCard)));
+    box.addEventListener("toggle", () => { if (!filtering()) opened.set(p.id, box.open); });
+    return el("section", { class: "phase", "aria-labelledby": `ph-${p.id}` }, box);
   }).filter(Boolean));
   $("pb-empty").hidden = shown > 0;
 }
@@ -125,4 +133,10 @@ if (extra.length) {
   more.addEventListener("click", () => { extra.forEach((li) => { li.hidden = false; }); more.remove(); });
   $("manual").after(more);
 }
-if (location.hash) document.fonts.ready.then(() => requestAnimationFrame(() => document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView()));
+// A link from a report (/playbook#tip-id) opens that tip's phase first, then scrolls to it.
+if (location.hash) {
+  const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  const box = target?.closest("details");
+  if (box) { box.open = true; opened.set(box.closest(".phase").querySelector("h2").id.slice(3), true); }
+  document.fonts.ready.then(() => requestAnimationFrame(() => target?.scrollIntoView()));
+}

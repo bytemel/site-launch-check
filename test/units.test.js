@@ -57,6 +57,9 @@ test("title and description length rules", () => {
   assert.equal(J.judgeDescription(null).status, "FAIL");
   assert.equal(J.judgeDescription("Short.").status, "WARN");
   assert.equal(J.judgeDescription("x".repeat(150)).status, "PASS");
+  assert.equal(J.judgeDescription("x".repeat(80)).status, "PASS"); // Google sets no minimum; only very short ones warn
+  assert.equal(J.judgeDescription("x".repeat(69)).status, "WARN");
+  assert.equal(J.judgeDescription("x".repeat(161)).status, "WARN");
 });
 
 test("robots parsing understands groups, comments and Allow: /", () => {
@@ -102,7 +105,7 @@ test("404, links, headers, structured data and weight", () => {
   assert.equal(J.judge404({ status: 200, hops: [{ location: "https://a.co.ke/" }] }).status, "FAIL");
   assert.equal(J.judgeLinks([{ url: "/x", status: 403 }], { checked: 1, total: 1 }).status, "WARN");
   assert.equal(J.judgeLinks([{ url: "/x", status: 0, error: "ECONNRESET" }], { checked: 1, total: 1 }).status, "FAIL");
-  const h = { "strict-transport-security": "max-age=31536000", "x-content-type-options": "nosniff", "content-security-policy": "frame-ancestors 'none'" };
+  const h = { "strict-transport-security": "max-age=31536000", "x-content-type-options": "nosniff", "content-security-policy": "frame-ancestors 'none'", "referrer-policy": "no-referrer" };
   assert.equal(J.judgeHeaders((k) => h[k], true).status, "PASS");
   assert.equal(J.judgeHeaders((k) => ({ ...h, "strict-transport-security": "max-age=0" })[k], true).status, "WARN");
   assert.equal(J.judgeStructured(tokenize(`<div itemscope itemtype="https://schema.org/Organization">`)).status, "PASS");
@@ -123,7 +126,9 @@ test("AI crawlers: named blocks warn, blocking all fails, a named allow beats th
 
 test("H1, llms.txt, compression, contact and analytics", () => {
   assert.equal(J.judgeH1(tokenize("<h1>A</h1>")).status, "PASS");
-  assert.equal(J.judgeH1(tokenize("<h1>A</h1><h1>B</h1>")).status, "WARN");
+  assert.equal(J.judgeH1(tokenize("<h1>A</h1><h1>B</h1>")).status, "PASS");
+  assert.match(J.judgeH1(tokenize("<h1>A</h1><h1>B</h1>")).detail, /two <h1>/);
+  assert.equal(J.judgeH1(tokenize("<h1>A</h1><h1>B</h1><h1>C</h1>")).status, "WARN");
   assert.equal(J.judgeH1(tokenize("<h2>A</h2>")).status, "WARN");
   assert.equal(J.judgeLlmsTxt({ status: 200, type: "text/plain", text: "# Mkate\n> bread" }).status, "PASS");
   assert.equal(J.judgeLlmsTxt({ status: 200, type: "text/html", text: "<!doctype html>" }).status, "WARN");

@@ -3,8 +3,8 @@
 > A free, open source tool that runs 26 checks on any public website before launch (Google, link previews, AI search, speed on mobile data, security) and explains how to fix each problem, plus a launch playbook of practical tips.
 
 ## Pages
-- [Check a site](https://site-launch-check.vercel.app/): paste an address, get a scored report with fixes for plain HTML, Next.js and WordPress
+- [Check a site](https://site-launch-check.vercel.app/): paste an address, get a scored report with a one line verdict and fixes for plain HTML, Next.js, WordPress, Wix and Squarespace; report links preview with the site's score
 - [Launch playbook](https://site-launch-check.vercel.app/playbook): tips sorted from before you build to every month after launch, with a checklist
-- [Source and command line](https://github.com/bytemel/site-launch-check): MIT licensed, zero dependencies, runs in CI
+- [Source and command line](https://github.com/bytemel/site-launch-check): MIT licensed, zero dependencies, runs in CI (exit 1 on a FAIL, 2 when the site cannot be checked)
 
 Built by Timothy Mwangi (https://timmwangi.com).
