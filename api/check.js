@@ -19,7 +19,8 @@ export const POST = route(async (request) => {
   } catch (e) {
     throw fail(400, e instanceof BlockedError ? `Cannot check that address: ${e.message}.` : "Cannot find that website. Check the address.");
   }
-  if (!(await allow(request, "check", 6, 10))) throw fail(429, "Six checks in ten minutes is the limit here. Run the command line version for more: npx github:bytemel/site-launch-check <url>");
+  const gate = await allow(request, "check", 20, 10);
+  if (!gate.ok) throw fail(429, `You have run 20 checks in ten minutes, the limit here. Try again in ${gate.waitMin} minute${gate.waitMin === 1 ? "" : "s"}.`);
   // A ceiling for the whole demo, so a busy day cannot run up the bill.
   const [day] = await db()`select count(*)::int as n from site_launch_check.reports where created_at > now() - interval '1 day'`;
   if (day.n >= 400) throw fail(429, "The demo has run its daily share of checks. Try tomorrow, or run the CLI.");

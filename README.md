@@ -143,7 +143,7 @@ The same `runChecks` runs behind [site-launch-check.vercel.app](https://site-lau
 
 - `web/` is the page: `index.html` and `app.js` (check and report), `playbook.html` and `playbook.js` (the launch playbook, ticks kept in the browser), `guide.js` (why each check matters and how to fix it, per platform), `tips.js` (the playbook tips). `api/check.js` runs a check, `api/report.js` reads a saved one, and both return the previous report for the same address so the page can show what changed. `api/page.js` serves `/r/<id>` with the site, score and verdict in the title and share preview (one read only query, `noindex`, a real 404 for a bad or expired id); its preview images are `web/og-ready.png`, `og-almost.png` and `og-not.png`.
 - A server that fetches any URL you give it can be pointed at its own network. `lib/guard.js` wraps `fetch` and refuses other schemes, ports other than 80 and 443, and any host that resolves to a private, loopback, link-local or cloud metadata address. It runs on every redirect hop, and caps one run at 200 requests. The certificate expiry check opens a TLS connection only to an address it has resolved and checked the same way. The CLI does not use it: on your own machine, checking `localhost` is the point.
-- Limits: 6 checks per 10 minutes per visitor, 400 a day for the whole demo, reports deleted after 30 days.
+- Limits: 20 checks per 10 minutes per visitor, 400 a day for the whole demo, reports deleted after 30 days.
 - `@neondatabase/serverless` is a dev dependency, used only by the web routes, so the CLI still installs with no dependencies.
 
 To run your own: import the repo on Vercel, add Neon from the Marketplace (it sets `DATABASE_URL`), deploy. The app creates its `site_launch_check` tables on first request.
